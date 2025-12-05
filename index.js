@@ -144,6 +144,30 @@ async function run() {
       }
     });
 
+    app.delete("/my-cart/:toyId", async (req, res) => {
+      try {
+        const toyId = parseInt(req.params.toyId);
+        const email = req.query.email;
+
+        if (!email) {
+          return res.status(400).send({ message: "Email is required" });
+        }
+
+        const query = { toyId: toyId, email: email };
+
+        const result = await cartAddedItem.deleteOne(query);
+
+        if (result.deletedCount === 0) {
+          return res.status(404).send({ message: "No matching item found" });
+        }
+
+        res.send({ message: "Item removed successfully" });
+      } catch (error) {
+        console.error(error);
+        res.status(500).send({ message: "Something went wrong" });
+      }
+    });
+
     // await client.db("admin").command({ ping: 1 });
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!"
